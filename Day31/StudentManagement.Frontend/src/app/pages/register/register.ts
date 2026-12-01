@@ -110,7 +110,6 @@ export class RegisterComponent {
           error.error?.message ||
           'Registration failed.';
       }
-
     });
   }
 }

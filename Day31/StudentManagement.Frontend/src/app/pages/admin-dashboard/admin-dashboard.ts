@@ -368,19 +368,7 @@ year4Students = 0;
           response
         );
 
-        const index =
-          this.students.findIndex(
-            student =>
-              student.id === response.id
-          );
-
-        if (index !== -1) {
-
-          this.students[index] =
-            response;
-
-        }
-
+        +
         this.searchStudents();
 
         this.selectedStudent = null;
