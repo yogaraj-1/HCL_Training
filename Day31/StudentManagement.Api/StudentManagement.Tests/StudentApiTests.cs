@@ -48,6 +48,40 @@ public class StudentApiTests : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
+    public async Task AuthEndpoints_WithInvalidRequestModels_ReturnBadRequest()
+    {
+        using var client = _factory.CreateClient();
+
+        var registerResponse = await client.PostAsJsonAsync("/api/auth/register", new RegisterDto());
+        var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto());
+
+        Assert.Equal(HttpStatusCode.BadRequest, registerResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, loginResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_WithDuplicateEmail_ReturnsBadRequest()
+    {
+        using var client = _factory.CreateClient();
+        var register = new RegisterDto
+        {
+            Name = "Duplicate Student",
+            Email = $"duplicate-{Guid.NewGuid():N}@example.com",
+            Password = "Password123!",
+            RegisterNumber = $"REG-{Guid.NewGuid():N}"[..20],
+            Department = "Engineering",
+            Year = 2,
+            Phone = "9876543210"
+        };
+
+        var firstResponse = await client.PostAsJsonAsync("/api/auth/register", register);
+        var secondResponse = await client.PostAsJsonAsync("/api/auth/register", register);
+
+        Assert.Equal(HttpStatusCode.OK, firstResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, secondResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task StudentWorkflow_RegisterLoginGetAndUpdateProfile_Succeeds()
     {
         using var client = _factory.CreateClient();
@@ -103,6 +137,70 @@ public class StudentApiTests : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
+    public async Task StudentRole_CannotAccessAdminEndpoints_ReturnsForbidden()
+    {
+        using var client = _factory.CreateClient();
+        var email = $"student-role-{Guid.NewGuid():N}@example.com";
+        var password = "Password123!";
+        await RegisterAsync(client, email, password);
+        var login = await LoginAsync(client, email, password);
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", login.Token);
+
+        var allResponse = await client.GetAsync("/api/students");
+        var deleteResponse = await client.DeleteAsync("/api/students/999999");
+
+        Assert.Equal(HttpStatusCode.Forbidden, allResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, deleteResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task AdminWorkflow_CanUpdateStudentAndReturnsNotFoundForMissingStudent()
+    {
+        using var client = _factory.CreateClient();
+        var email = $"admin-update-{Guid.NewGuid():N}@example.com";
+        await RegisterAsync(client, email, "Password123!");
+        var adminLogin = await LoginAsync(client, "admin@gmail.com", "Admin@123");
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", adminLogin.Token);
+
+        var students = await (await client.GetAsync("/api/students"))
+            .Content.ReadFromJsonAsync<List<StudentResponseDto>>();
+        var student = Assert.Single(students!, item => item.Email == email);
+
+        var updateResponse = await client.PutAsJsonAsync($"/api/students/{student.Id}", new UpdateStudentDto
+        {
+            Name = "Admin Updated Student",
+            Department = "Chemistry",
+            Year = 4,
+            Phone = "8888888888"
+        });
+        var missingUpdateResponse = await client.PutAsJsonAsync("/api/students/999999", new UpdateStudentDto
+        {
+            Name = "Missing",
+            Department = "Chemistry",
+            Year = 4,
+            Phone = "8888888888"
+        });
+
+        Assert.Equal(HttpStatusCode.OK, updateResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, missingUpdateResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task AdminDelete_WhenStudentDoesNotExist_ReturnsNotFound()
+    {
+        using var client = _factory.CreateClient();
+        var adminLogin = await LoginAsync(client, "admin@gmail.com", "Admin@123");
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", adminLogin.Token);
+
+        var response = await client.DeleteAsync("/api/students/999999");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task AdminWorkflow_GetAllGetByIdAndDeleteStudent_Succeeds()
     {
         using var client = _factory.CreateClient();
@@ -152,5 +250,23 @@ public class StudentApiTests : IClassFixture<CustomWebApplicationFactory>
         });
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<LoginResponseDto>())!;
+    }
+
+    private static async Task RegisterAsync(
+        HttpClient client,
+        string email,
+        string password)
+    {
+        var response = await client.PostAsJsonAsync("/api/auth/register", new RegisterDto
+        {
+            Name = "Test Student",
+            Email = email,
+            Password = password,
+            RegisterNumber = $"REG-{Guid.NewGuid():N}"[..20],
+            Department = "Computer Science",
+            Year = 2,
+            Phone = "9876543210"
+        });
+        response.EnsureSuccessStatusCode();
     }
 }
