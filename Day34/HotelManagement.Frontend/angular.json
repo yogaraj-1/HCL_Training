@@ -43,6 +43,16 @@
             "development": { "buildTarget": "HotelManagement.Frontend:build:development" }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "HotelManagement.Frontend:build",
+            "tsConfig": "tsconfig.spec.json",
+            "runner": "vitest",
+            "codeCoverage": true,
+            "codeCoverageReporters": ["text", "text-summary"]
+          }
         }
       }
     }
