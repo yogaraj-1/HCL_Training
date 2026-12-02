@@ -6,6 +6,10 @@
 bin/
 obj/
 
+# Test and coverage output
+**/TestResults/
+CoverageReport/
+
 # User-specific files
 *.user
 *.suo

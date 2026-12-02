@@ -76,7 +76,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseCors("AngularPolicy");
 
@@ -92,6 +95,11 @@ using (var scope = app.Services.CreateScope())
     var context =
         scope.ServiceProvider
             .GetRequiredService<ApplicationDbContext>();
+
+    if (app.Environment.IsEnvironment("Testing"))
+    {
+        await context.Database.EnsureCreatedAsync();
+    }
 
     await AdminSeeder.SeedAsync(context);
 }
