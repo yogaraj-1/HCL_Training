@@ -226,7 +226,7 @@ public class StudentApiTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(HttpStatusCode.OK, allResponse.StatusCode);
         var students = await allResponse.Content.ReadFromJsonAsync<List<StudentResponseDto>>();
         Assert.NotNull(students);
-        var student = Assert.Single(students.Where(item => item.Email == studentEmail));
+        var student = Assert.Single(students,item => item.Email == studentEmail);
 
         var getResponse = await client.GetAsync($"/api/students/{student.Id}");
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);

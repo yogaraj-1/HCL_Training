@@ -104,4 +104,4 @@ using (var scope = app.Services.CreateScope())
     await AdminSeeder.SeedAsync(context);
 }
 
-app.Run();
+await app.RunAsync();

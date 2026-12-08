@@ -47,7 +47,9 @@ namespace StudentManagement.Api.Middleware
             };
 
             await context.Response.WriteAsync(
-                JsonSerializer.Serialize(response));
+                 JsonSerializer.Serialize(response),
+                    context.RequestAborted
+                );
         }
     }
 }
