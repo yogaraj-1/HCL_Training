@@ -1,9 +1,25 @@
 import { Component } from '@angular/core';
-
+import { FormsModule } from '@angular/forms';
 @Component({
-  imports: [],
   selector: 'app-home',
-  styleUrl: './home.css',
+  imports: [FormsModule],
   templateUrl: './home.html',
+  styleUrl: './home.css',
 })
-export class Home {}
+export class Home {
+  productName = 'Laptop';
+  price = 55000;
+  quantity = 2;
+  isDisabled = false;
+imageUrl = 'https://placehold.co/200x120';
+message = '';
+
+buyProduct() {
+  this.message = 'Product added successfully!';
+}
+count = 0;
+
+increaseCount() {
+  this.count++;
+}
+}

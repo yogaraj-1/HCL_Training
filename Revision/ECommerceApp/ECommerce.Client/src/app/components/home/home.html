@@ -1,2 +1,46 @@
-<h2>Home Component Loaded Successfully!</h2>
-<p>This is our first standalone component.</p>
+<h2>Product Details</h2>
+
+<p>Product Name: {{ productName }}</p>
+
+<p>Price: ₹{{ price }}</p>
+
+<p>Quantity: {{ quantity }}</p>
+
+<h2>Property Binding</h2>
+
+<input [value]="productName">
+
+<br><br>
+
+<button [disabled]="isDisabled" >
+  Buy Now
+</button>
+
+<br><br>
+
+<img [src]="imageUrl" alt="Product image">
+
+<h2>Event Binding</h2>
+
+<button (click)="buyProduct()">
+  Buy Product
+</button>
+
+<p>{{ message }}</p>
+
+<h3>Click Counter</h3>
+
+<p>Count: {{ count }}</p>
+
+<button (click)="increaseCount()">
+  Increase
+</button>
+
+<h2>Two-Way Data Binding</h2>
+
+<input
+  type="text"
+  [(ngModel)]="productName"
+>
+
+<p>Product Name: {{ productName }}</p>
