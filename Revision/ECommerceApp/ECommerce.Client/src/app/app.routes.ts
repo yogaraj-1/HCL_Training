@@ -10,5 +10,9 @@ export const routes: Routes = [
   {
     path: 'home',
     component: Home
-  }
+  },
+  {
+  path: 'about',
+  component: Home
+}
 ];

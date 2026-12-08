@@ -13,7 +13,12 @@ export class Home {
   isDisabled = false;
 imageUrl = 'https://placehold.co/200x120';
 message = '';
-
+ngOnInit(): void {
+    console.log('Home component initialized!');
+  }
+  ngOnDestroy(): void {
+    console.log('Home component destroyed!');
+  }
 buyProduct() {
   this.message = 'Product added successfully!';
 }
