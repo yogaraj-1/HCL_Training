@@ -1,6 +1,7 @@
 ﻿
+using ECommerce.Api.DTOs.Products;
+using ECommerce.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using ECommerce.Api.Services;
 
 namespace ECommerce.Api.Controllers;
 
@@ -8,18 +9,92 @@ namespace ECommerce.Api.Controllers;
 [Route("api/[controller]")]
 public class ProductsController : ControllerBase
 {
-    private readonly ProductService _productService;
+    private readonly IProductService _productService;
 
-    public ProductsController(ProductService productService)
+    public ProductsController(IProductService productService)
     {
         _productService = productService;
     }
 
+    // GET: api/products
     [HttpGet]
-    public IActionResult GetProducts()
+    public async Task<IActionResult> GetAll()
     {
-        var products = _productService.GetProducts();
+        var products = await _productService.GetAllAsync();
 
         return Ok(products);
+    }
+
+    // GET: api/products/1
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(int id)
+    {
+        var product = await _productService.GetByIdAsync(id);
+
+        if (product == null)
+            return NotFound("Product not found.");
+
+        return Ok(product);
+    }
+
+    // POST: api/products
+    [HttpPost]
+    public async Task<IActionResult> Create(CreateProductDto dto)
+    {
+        try
+        {
+            var product = await _productService.CreateAsync(dto);
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = product.ProductId },
+                product
+            );
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    // PUT: api/products/1
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(
+        int id,
+        UpdateProductDto dto)
+    {
+        try
+        {
+            var updated = await _productService.UpdateAsync(id, dto);
+
+            if (!updated)
+                return NotFound("Product not found.");
+
+            return NoContent();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    // DELETE: api/products/1
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var deleted = await _productService.DeleteAsync(id);
+
+        if (!deleted)
+            return NotFound("Product not found.");
+
+        return NoContent();
     }
 }
