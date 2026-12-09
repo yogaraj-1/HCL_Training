@@ -1,0 +1,21 @@
+
+.container {
+  padding-bottom: 30px;
+}
+
+.card {
+  border-radius: 8px;
+}
+
+.card-header {
+  font-weight: 600;
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+}
+
+button {
+  min-width: 65px;
+}

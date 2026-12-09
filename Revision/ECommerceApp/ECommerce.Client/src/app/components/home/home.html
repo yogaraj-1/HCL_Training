@@ -1,46 +1,191 @@
-<h2>Product Details</h2>
 
-<p>Product Name: {{ productName }}</p>
+<div class="container mt-4">
 
-<p>Price: ₹{{ price }}</p>
+  <h2 class="mb-4">Category Management</h2>
 
-<p>Quantity: {{ quantity }}</p>
+  <!-- Messages -->
+  @if (successMessage) {
+    <div class="alert alert-success">
+      {{ successMessage }}
+    </div>
+  }
 
-<h2>Property Binding</h2>
+  @if (errorMessage) {
+    <div class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+  }
 
-<input [value]="productName">
+  <!-- Category Form -->
+  <div class="card mb-4">
 
-<br><br>
+    <div class="card-header">
+      <h5 class="mb-0">
+        {{ editingCategoryId === null ? 'Add Category' : 'Edit Category' }}
+      </h5>
+    </div>
 
-<button [disabled]="isDisabled" >
-  Buy Now
-</button>
+    <div class="card-body">
 
-<br><br>
+      <form (ngSubmit)="saveCategory()" #categoryForm="ngForm">
 
-<img [src]="imageUrl" alt="Product image">
+        <!-- Category Name -->
+        <div class="mb-3">
 
-<h2>Event Binding</h2>
+          <label class="form-label">Category Name</label>
 
-<button (click)="buyProduct()">
-  Buy Product
-</button>
+          <input
+            type="text"
+            class="form-control"
+            name="categoryName"
+            [(ngModel)]="categoryName"
+            required
+            maxlength="100"
+            placeholder="Enter category name"
+          />
 
-<p>{{ message }}</p>
+        </div>
 
-<h3>Click Counter</h3>
+        <!-- Description -->
+        <div class="mb-3">
 
-<p>Count: {{ count }}</p>
+          <label class="form-label">Description</label>
 
-<button (click)="increaseCount()">
-  Increase
-</button>
+          <textarea
+            class="form-control"
+            name="description"
+            [(ngModel)]="description"
+            maxlength="500"
+            placeholder="Enter description"
+            rows="3"
+          ></textarea>
 
-<h2>Two-Way Data Binding</h2>
+        </div>
 
-<input
-  type="text"
-  [(ngModel)]="productName"
->
+        <!-- Active Status (Edit only) -->
+        @if (editingCategoryId !== null) {
+          <div class="form-check mb-3">
 
-<p>Product Name: {{ productName }}</p>
+            <input
+              type="checkbox"
+              class="form-check-input"
+              name="isActive"
+              [(ngModel)]="isActive"
+              id="isActive"
+            />
+
+            <label class="form-check-label" for="isActive">
+              Active
+            </label>
+
+          </div>
+        }
+
+        <!-- Buttons -->
+        <button
+          type="submit"
+          class="btn btn-primary me-2"
+          [disabled]="categoryForm.invalid"
+        >
+          {{ editingCategoryId === null ? 'Add Category' : 'Update Category' }}
+        </button>
+
+        @if (editingCategoryId !== null) {
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="resetForm()"
+          >
+            Cancel
+          </button>
+        }
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Category List -->
+  <div class="card">
+
+    <div class="card-header">
+      <h5 class="mb-0">Category List</h5>
+    </div>
+
+    <div class="card-body">
+
+      <div class="table-responsive">
+
+        <table class="table table-bordered table-hover">
+
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Category Name</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+          @for (category of categories(); track category.categoryId) {
+              <tr>
+
+                <td>{{ category.categoryId }}</td>
+
+                <td>{{ category.categoryName }}</td>
+
+                <td>{{ category.description || '-' }}</td>
+
+                <td>
+                  @if (category.isActive) {
+                    <span class="badge bg-success">Active</span>
+                  } @else {
+                    <span class="badge bg-secondary">Inactive</span>
+                  }
+                </td>
+
+                <td>
+
+                  <button
+                    class="btn btn-warning btn-sm me-2"
+                    type="button"
+                    (click)="editCategory(category)"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    class="btn btn-danger btn-sm"
+                    type="button"
+                    (click)="deleteCategory(category.categoryId)"
+                  >
+                    Delete
+                  </button>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="5" class="text-center">
+                  No categories found.
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
