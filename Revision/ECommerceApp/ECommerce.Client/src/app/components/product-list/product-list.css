@@ -1,0 +1,16 @@
+
+.card {
+  border-radius: 8px;
+}
+
+.card-header h4 {
+  margin: 0;
+}
+
+table {
+  vertical-align: middle;
+}
+
+textarea {
+  min-height: 80px;
+}

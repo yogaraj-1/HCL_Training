@@ -16,3 +16,28 @@ export interface UpdateCategoryDto {
   description: string | null;
   isActive: boolean;
 }
+
+export interface Product {
+  productId: number;
+  productName: string;
+  description: string | null;
+  price: number;
+  categoryId: number;
+  categoryName: string;
+  isActive: boolean;
+}
+
+export interface CreateProductDto {
+  productName: string;
+  description: string | null;
+  price: number;
+  categoryId: number;
+}
+
+export interface UpdateProductDto {
+  productName: string;
+  description: string | null;
+  price: number;
+  categoryId: number;
+  isActive: boolean;
+}

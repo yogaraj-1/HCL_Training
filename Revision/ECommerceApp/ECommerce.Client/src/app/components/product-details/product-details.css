@@ -1,0 +1,9 @@
+
+.card {
+  max-width: 700px;
+  border-radius: 8px;
+}
+
+.card-body p {
+  margin-bottom: 15px;
+}

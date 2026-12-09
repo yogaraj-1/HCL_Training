@@ -1,0 +1,187 @@
+
+<div class="container mt-4">
+
+  <h2 class="mb-4">Product Management</h2>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success">
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- Product Form -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h4>
+        {{ editingProductId === null ? 'Add Product' : 'Edit Product' }}
+      </h4>
+    </div>
+
+    <div class="card-body">
+
+      <form (ngSubmit)="saveProduct()">
+
+        <div class="mb-3">
+          <label class="form-label">Product Name</label>
+          <input
+            type="text"
+            class="form-control"
+            name="productName"
+            [(ngModel)]="productName"
+            required
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea
+            class="form-control"
+            name="description"
+            [(ngModel)]="description"
+          ></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Price</label>
+          <input
+            type="number"
+            class="form-control"
+            name="price"
+            [(ngModel)]="price"
+            min="0.01"
+            step="0.01"
+            required
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Category</label>
+
+          <select
+            class="form-select"
+            name="categoryId"
+            [(ngModel)]="categoryId"
+            required
+          >
+            <option [ngValue]="0">Select Category</option>
+
+            @for (category of categories(); track category.categoryId) {
+              <option [ngValue]="category.categoryId">
+                {{ category.categoryName }}
+              </option>
+            }
+          </select>
+        </div>
+
+        @if (editingProductId !== null) {
+          <div class="form-check mb-3">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              name="isActive"
+              [(ngModel)]="isActive"
+            />
+            <label class="form-check-label">
+              Active
+            </label>
+          </div>
+        }
+
+        <button type="submit" class="btn btn-primary me-2">
+          {{ editingProductId === null ? 'Add Product' : 'Update Product' }}
+        </button>
+
+        @if (editingProductId !== null) {
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="resetForm()"
+          >
+            Cancel
+          </button>
+        }
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Product Table -->
+  <div class="card">
+    <div class="card-header">
+      <h4>Products</h4>
+    </div>
+
+    <div class="card-body">
+
+      <table class="table table-bordered table-hover">
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Product Name</th>
+            <th>Price</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (product of products(); track product.productId) {
+            <tr>
+              <td>{{ product.productId }}</td>
+
+              <td>{{ product.productName }}</td>
+
+              <td>{{ product.price | currency:'INR':'symbol':'1.2-2' }}</td>
+
+              <td>{{ product.categoryName }}</td>
+
+              <td>
+                {{ product.isActive ? 'Active' : 'Inactive' }}
+              </td>
+
+              <td>
+                <a
+                  class="btn btn-info btn-sm me-2"
+                  [routerLink]="['/products', product.productId]"
+                >
+                  Details
+                </a>
+
+                <button
+                  class="btn btn-warning btn-sm me-2"
+                  (click)="editProduct(product)"
+                >
+                  Edit
+                </button>
+
+                <button
+                  class="btn btn-danger btn-sm"
+                  (click)="deleteProduct(product.productId)"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="text-center">
+                No products found.
+              </td>
+            </tr>
+          }
+        </tbody>
+
+      </table>
+
+    </div>
+  </div>
+
+</div>
