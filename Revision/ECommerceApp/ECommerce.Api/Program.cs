@@ -1,6 +1,9 @@
 using ECommerce.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using ECommerce.Api.Data;
+using ECommerce.Api.Repositories;
+using ECommerce.Api.Repositories.Interfaces;
+using ECommerce.Api.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +19,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 );
 
 builder.Services.AddScoped<ProductService>();
+
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddOpenApi();
 
