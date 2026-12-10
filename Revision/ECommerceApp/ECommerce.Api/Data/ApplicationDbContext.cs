@@ -15,6 +15,7 @@ namespace ECommerce.Api.Data
 
         public DbSet<Product> Products { get; set; } = null!;
 
+        public DbSet<User> Users { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -70,6 +71,40 @@ namespace ECommerce.Api.Data
                       .WithMany(c => c.Products)
                       .HasForeignKey(p => p.CategoryId)
                       .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.HasKey(u => u.UserId);
+
+                entity.Property(u => u.Name)
+                      .IsRequired()
+                      .HasMaxLength(100);
+
+                entity.Property(u => u.Email)
+                      .IsRequired()
+                      .HasMaxLength(150);
+
+                entity.HasIndex(u => u.Email)
+                      .IsUnique();
+
+                entity.Property(u => u.PasswordHash)
+                      .IsRequired()
+                      .HasMaxLength(500);
+
+                entity.Property(u => u.Role)
+                      .IsRequired()
+                      .HasMaxLength(20);
+
+                entity.Property(u => u.IsActive)
+                      .IsRequired()
+                      .HasDefaultValue(true);
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_Users_Role",
+                        "[Role] IN ('Admin', 'Customer')"
+                    ));
             });
         }
     }
