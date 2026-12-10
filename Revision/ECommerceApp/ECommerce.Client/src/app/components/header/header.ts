@@ -1,10 +1,9 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 
-import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { TokenService } from '../../services/token';
 import { AuthService } from '../../services/auth';
+
 @Component({
   imports: [RouterLink],
   selector: 'app-header',
@@ -12,20 +11,15 @@ import { AuthService } from '../../services/auth';
   templateUrl: './header.html',
 })
 export class Header {
-
   private tokenService = inject(TokenService);
-private authService = inject(AuthService);
-private router = inject(Router);
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
-get isLoggedIn(): boolean {
-  return this.tokenService.getToken() !== null;
-}
+isLoggedIn = this.tokenService.isLoggedIn;
+isAdmin = this.tokenService.userRole;
 
-get isAdmin(): boolean {
-  return this.tokenService.getRole() === 'Admin';
-}
 
-logout(): void {
+  logout(): void {
   this.authService.logout();
   this.router.navigate(['/login']);
 }

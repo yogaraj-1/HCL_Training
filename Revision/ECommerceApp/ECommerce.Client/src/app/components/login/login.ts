@@ -1,5 +1,6 @@
 
 import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   FormBuilder,
   ReactiveFormsModule,
@@ -19,6 +20,7 @@ export class Login {
 
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private router = inject(Router);
 
   message = '';
   isError = false;
@@ -40,6 +42,7 @@ export class Login {
         next: () => {
           this.message = 'Login successful!';
           this.isError = false;
+          this.router.navigate(['/home']);
         },
         error: (error) => {
           this.message = error.error || 'Invalid email or password.';
