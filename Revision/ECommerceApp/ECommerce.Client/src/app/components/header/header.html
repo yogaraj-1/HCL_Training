@@ -1,6 +1,20 @@
 <h2>E-Commerce Store</h2>
 
 <nav>
+  @if (!isLoggedIn) {
+  <a routerLink="/register">Register</a>
+  <a routerLink="/login">Login</a>
+}
+
+@if (isLoggedIn) {
   <a routerLink="/home">Home</a>
+}
+
+@if (isAdmin) {
   <a routerLink="/products">Products</a>
+}
+
+@if (isLoggedIn) {
+  <button type="button" (click)="logout()">Logout</button>
+}
 </nav>
