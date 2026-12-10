@@ -1,0 +1,74 @@
+
+<div class="register-container">
+  <h2>Create Account</h2>
+  <p>Register as a new customer</p>
+
+  <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+    <!-- Name -->
+    <div class="form-group">
+      <label for="name">Name</label>
+
+      <input
+        id="name"
+        type="text"
+        formControlName="name"
+        placeholder="Enter your name"
+      />
+
+      @if (registerForm.controls.name.touched &&
+           registerForm.controls.name.invalid) {
+        <small class="error">
+          Name is required (maximum 100 characters).
+        </small>
+      }
+    </div>
+
+    <!-- Email -->
+    <div class="form-group">
+      <label for="email">Email</label>
+
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        placeholder="Enter your email"
+      />
+
+      @if (registerForm.controls.email.touched &&
+           registerForm.controls.email.invalid) {
+        <small class="error">
+          Enter a valid email address.
+        </small>
+      }
+    </div>
+
+    <!-- Password -->
+    <div class="form-group">
+      <label for="password">Password</label>
+
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        placeholder="Minimum 8 characters"
+      />
+
+      @if (registerForm.controls.password.touched &&
+           registerForm.controls.password.invalid) {
+        <small class="error">
+          Password must contain at least 8 characters.
+        </small>
+      }
+    </div>
+
+    <button type="submit">Register</button>
+
+    @if (message) {
+      <p [class.error]="isError" [class.success]="!isError">
+        {{ message }}
+      </p>
+    }
+
+  </form>
+</div>

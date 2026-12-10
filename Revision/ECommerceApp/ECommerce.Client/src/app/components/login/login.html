@@ -1,0 +1,56 @@
+
+<div class="login-container">
+
+  <h2>Welcome Back</h2>
+  <p>Login to your ECommerce account</p>
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+    <!-- Email -->
+    <div class="form-group">
+      <label for="email">Email</label>
+
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        placeholder="Enter your email"
+      />
+
+      @if (loginForm.controls.email.touched &&
+           loginForm.controls.email.invalid) {
+        <small class="error">
+          Please enter a valid email address.
+        </small>
+      }
+    </div>
+
+    <!-- Password -->
+    <div class="form-group">
+      <label for="password">Password</label>
+
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        placeholder="Enter your password"
+      />
+
+      @if (loginForm.controls.password.touched &&
+           loginForm.controls.password.invalid) {
+        <small class="error">
+          Password is required.
+        </small>
+      }
+    </div>
+
+    <button type="submit">Login</button>
+
+    @if (message) {
+      <p [class.error]="isError" [class.success]="!isError">
+        {{ message }}
+      </p>
+    }
+
+  </form>
+</div>
