@@ -5,6 +5,9 @@ import { Home } from './components/home/home';
 import { ProductList } from './components/product-list/product-list';
 import { ProductDetails } from './components/product-details/product-details';
 
+import { Register } from './components/register/register';
+import { Login } from './components/login/login';
+
 export const routes: Routes = [
   {
     path: '',
@@ -30,5 +33,13 @@ export const routes: Routes = [
   {
     path: '**',
     redirectTo: 'home'
-  }
+  },
+  {
+  path: 'register',
+  component: Register
+},
+{
+  path: 'login',
+  component: Login
+}
 ];
