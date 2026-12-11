@@ -48,9 +48,8 @@ export class ProductService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  searchProducts(
-  filters: ProductSearch
-): Observable<ProductSearchResponse> {
+  
+searchProducts(filters: ProductSearch): Observable<ProductSearchResponse> {
 
   let params = new HttpParams();
 
@@ -58,15 +57,23 @@ export class ProductService {
     params = params.set('search', filters.search.trim());
   }
 
-  if (filters.categoryId) {
+  if (filters.categoryId !== undefined && filters.categoryId !== null) {
     params = params.set('categoryId', filters.categoryId);
   }
 
-  if (filters.minPrice !== undefined) {
+  if (
+    filters.minPrice !== undefined &&
+    filters.minPrice !== null &&
+    filters.minPrice !== ('' as unknown as number)
+  ) {
     params = params.set('minPrice', filters.minPrice);
   }
 
-  if (filters.maxPrice !== undefined) {
+  if (
+    filters.maxPrice !== undefined &&
+    filters.maxPrice !== null &&
+    filters.maxPrice !== ('' as unknown as number)
+  ) {
     params = params.set('maxPrice', filters.maxPrice);
   }
 
@@ -81,4 +88,5 @@ export class ProductService {
     { params }
   );
 }
+
 }

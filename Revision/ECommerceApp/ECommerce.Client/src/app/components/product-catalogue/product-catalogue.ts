@@ -9,7 +9,8 @@ import {
 import { FormsModule } from '@angular/forms';
 
 import { ProductService } from '../../services/product';
-
+import { CategoryService } from '../../services/category';
+import { Category } from '../../models/ecommerce.models';
 import {
   Product,
   ProductSearch,
@@ -26,6 +27,9 @@ export class ProductCatalogue implements OnInit {
 
   private productService = inject(ProductService);
   private cdr = inject(ChangeDetectorRef);
+  private categoryService = inject(CategoryService);
+
+categories: Category[] = [];
 
   products: Product[] = [];
 
@@ -36,7 +40,7 @@ export class ProductCatalogue implements OnInit {
     sortBy: 'ProductName',
     sortOrder: 'asc',
     pageNumber: 1,
-    pageSize: 10
+    pageSize: 2
   };
 
   totalCount = 0;
@@ -46,7 +50,9 @@ export class ProductCatalogue implements OnInit {
   errorMessage = '';
 
   ngOnInit(): void {
+    this.loadCategories();
     this.loadProducts();
+    
   }
 
   loadProducts(): void {
@@ -91,6 +97,13 @@ export class ProductCatalogue implements OnInit {
   }
 
   search(): void {
+    if (this.filters.minPrice === ('' as unknown as number)) {
+  this.filters.minPrice = undefined;
+}
+
+if (this.filters.maxPrice === ('' as unknown as number)) {
+  this.filters.maxPrice = undefined;
+}
 
     this.filters.pageNumber = 1;
 
@@ -98,6 +111,18 @@ export class ProductCatalogue implements OnInit {
 
     this.loadProducts();
   }
+
+  loadCategories(): void {
+  this.categoryService.getAllCategories().subscribe({
+    next: (response) => {
+      this.categories = response.filter(category => category.isActive);
+      console.log('Categories loaded:', this.categories);
+    },
+    error: (error) => {
+      console.error('Category loading failed:', error);
+    }
+  });
+}
 
   nextPage(): void {
 

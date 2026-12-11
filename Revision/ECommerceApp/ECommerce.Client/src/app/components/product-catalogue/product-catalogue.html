@@ -32,6 +32,107 @@
 
   </div>
 
+  <!-- Category Filter -->
+<div class="row mb-3">
+
+  <div class="col-md-6">
+
+    <label class="form-label">
+      Filter by Category
+    </label>
+
+    <select
+      class="form-select"
+      [(ngModel)]="filters.categoryId"
+    >
+
+      <option [ngValue]="undefined">
+        All Categories
+      </option>
+
+      @for (category of categories; track category.categoryId) {
+        <option [ngValue]="category.categoryId">
+          {{ category.categoryName }}
+        </option>
+      }
+
+    </select>
+
+  </div>
+
+</div>   
+
+<!-- Price Filter -->
+<div class="row mb-3">
+
+  <div class="col-md-6">
+    <label class="form-label">Minimum Price</label>
+
+    <input
+      type="number"
+      class="form-control"
+      placeholder="Enter minimum price"
+      [(ngModel)]="filters.minPrice"
+      min="0"
+    />
+  </div>
+
+  <div class="col-md-6">
+    <label class="form-label">Maximum Price</label>
+
+    <input
+      type="number"
+      class="form-control"
+      placeholder="Enter maximum price"
+      [(ngModel)]="filters.maxPrice"
+      min="0"
+    />
+  </div>
+
+</div>
+
+<!-- Sorting -->
+<div class="row mb-4">
+
+  <div class="col-md-6">
+
+    <label class="form-label">
+      Sort By
+    </label>
+
+    <select
+      class="form-select"
+      [(ngModel)]="filters.sortBy"
+    >
+      <option value="ProductName">
+        Product Name
+      </option>
+
+      <option value="Price">
+        Price
+      </option>
+    </select>
+
+  </div>
+
+  <div class="col-md-6">
+
+    <label class="form-label">
+      Sort Order
+    </label>
+
+    <select
+      class="form-select"
+      [(ngModel)]="filters.sortOrder"
+    >
+      <option value="asc">Ascending</option>
+      <option value="desc">Descending</option>
+    </select>
+
+  </div>
+
+</div>
+
   <!-- Loading -->
   @if (isLoading) {
     <p class="text-primary">Loading products...</p>
