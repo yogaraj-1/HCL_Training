@@ -16,6 +16,10 @@ namespace ECommerce.Api.Data
         public DbSet<Product> Products { get; set; } = null!;
 
         public DbSet<User> Users { get; set; } = null!;
+
+        public DbSet<Cart> Carts => Set<Cart>();
+
+        public DbSet<CartItem> CartItems => Set<CartItem>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -105,6 +109,47 @@ namespace ECommerce.Api.Data
                         "CK_Users_Role",
                         "[Role] IN ('Admin', 'Customer')"
                     ));
+            });
+
+            // Cart configuration
+            modelBuilder.Entity<Cart>(entity =>
+            {
+                entity.HasKey(c => c.CartId);
+
+                entity.HasOne(c => c.User)
+                    .WithOne()
+                    .HasForeignKey<Cart>(c => c.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(c => c.UserId)
+                    .IsUnique();
+            });
+
+            // CartItem configuration
+            modelBuilder.Entity<CartItem>(entity =>
+            {
+                entity.HasKey(ci => ci.CartItemId);
+
+                entity.HasOne(ci => ci.Cart)
+                    .WithMany(c => c.CartItems)
+                    .HasForeignKey(ci => ci.CartId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(ci => ci.Product)
+                    .WithMany()
+                    .HasForeignKey(ci => ci.ProductId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(ci => ci.Quantity)
+                    .IsRequired();
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_CartItems_Quantity",
+                        "[Quantity] > 0"));
+
+                entity.HasIndex(ci => new { ci.CartId, ci.ProductId })
+                    .IsUnique();
             });
         }
     }
