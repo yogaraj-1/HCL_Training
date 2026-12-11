@@ -1,23 +1,38 @@
-<h2>E-Commerce Store</h2>
+<header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container">
 
-<nav>
-  @if (!isLoggedIn()) {
-    <a routerLink="/register">Register</a>
-    <a routerLink="/login">Login</a>
-  }
+    <a routerLink="/home" class="navbar-brand fw-bold">
+      E-Commerce Store
+    </a>
 
-  @if (isLoggedIn()) {
-    <a routerLink="/home">Home</a>
-  }
+    <nav class="d-flex align-items-center gap-3 flex-wrap">
 
-  @if (isAdmin()) {
-    <a routerLink="/products">Products</a>
-  }
-  <a routerLink="/catalogue" class="nav-link">
-  Product Catalogue
-</a>
+      @if (!isLoggedIn()) {
+        <a routerLink="/register" class="nav-link">Register</a>
+        <a routerLink="/login" class="nav-link">Login</a>
+      }
 
-  @if (isLoggedIn()) {
-  <button type="button" (click)="logout()">Logout</button>
-}
-</nav>
+      @if (isLoggedIn()) {
+        <a routerLink="/home" class="nav-link">Home</a>
+
+        <a
+          [routerLink]="isAdmin() ? '/products' : '/catalogue'"
+          class="nav-link">
+          Products
+        </a>
+
+        @if (!isAdmin()) {
+          <a routerLink="/cart" class="nav-link">My Cart</a>
+        }
+
+        <button
+          type="button"
+          class="btn btn-outline-light"
+          (click)="logout()">
+          Logout
+        </button>
+      }
+
+    </nav>
+  </div>
+</header>
