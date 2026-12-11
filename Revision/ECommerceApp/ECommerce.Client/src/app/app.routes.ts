@@ -9,6 +9,7 @@ import { Register } from './components/register/register';
 import { Login } from './components/login/login';
 import { authGuard } from './guards/auth-guard';
 import { adminGuard } from './guards/admin-guard';
+import { ProductCatalogue } from './components/product-catalogue/product-catalogue';
 export const routes: Routes = [
   {
   path: 'register',
@@ -37,6 +38,11 @@ export const routes: Routes = [
     component: ProductDetails,
     canActivate: [authGuard, adminGuard]
   },
+  {
+  path: 'catalogue',
+  component: ProductCatalogue,
+  canActivate: [authGuard]
+},
   { path: '', 
     redirectTo: 'login',
      pathMatch: 'full'

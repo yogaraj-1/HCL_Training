@@ -25,6 +25,7 @@ export interface Product {
   categoryId: number;
   categoryName: string;
   isActive: boolean;
+  stock: number;
 }
 
 export interface CreateProductDto {
@@ -55,4 +56,23 @@ export interface LoginRequest {
 
 export interface AuthResponse {
   token: string;
+}
+
+export interface ProductSearch {
+  search?: string;
+  categoryId?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  sortBy: string;
+  sortOrder: string;
+  pageNumber: number;
+  pageSize: number;
+}
+
+export interface ProductSearchResponse {
+  products: Product[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
 }

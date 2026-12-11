@@ -1,12 +1,14 @@
 
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient,HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import {
   Product,
   CreateProductDto,
-  UpdateProductDto
+  UpdateProductDto,
+  ProductSearch,
+  ProductSearchResponse
 } from '../models/ecommerce.models';
 
 @Injectable({
@@ -45,4 +47,38 @@ export class ProductService {
   deleteProduct(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
+
+  searchProducts(
+  filters: ProductSearch
+): Observable<ProductSearchResponse> {
+
+  let params = new HttpParams();
+
+  if (filters.search?.trim()) {
+    params = params.set('search', filters.search.trim());
+  }
+
+  if (filters.categoryId) {
+    params = params.set('categoryId', filters.categoryId);
+  }
+
+  if (filters.minPrice !== undefined) {
+    params = params.set('minPrice', filters.minPrice);
+  }
+
+  if (filters.maxPrice !== undefined) {
+    params = params.set('maxPrice', filters.maxPrice);
+  }
+
+  params = params
+    .set('sortBy', filters.sortBy)
+    .set('sortOrder', filters.sortOrder)
+    .set('pageNumber', filters.pageNumber)
+    .set('pageSize', filters.pageSize);
+
+  return this.http.get<ProductSearchResponse>(
+    `${this.apiUrl}/search`,
+    { params }
+  );
+}
 }
