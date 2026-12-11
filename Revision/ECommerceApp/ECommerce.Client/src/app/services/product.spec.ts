@@ -48,7 +48,9 @@ describe('ProductService', () => {
         price: 55000,
         categoryId: 1,
         categoryName: 'Electronics',
-        isActive: true
+        isActive: true,
+        stock: 10
+
       }
     ];
 
@@ -71,7 +73,8 @@ describe('ProductService', () => {
       price: 55000,
       categoryId: 1,
       categoryName: 'Electronics',
-      isActive: true
+      isActive: true,
+      stock: 10
     };
 
     service.getProductById(1).subscribe(data => {
