@@ -17,6 +17,11 @@ import {
   ProductSearchResponse
 } from '../../models/ecommerce.models';
 
+import { computed } from '@angular/core';
+import { CartService } from '../../services/cart';
+import { TokenService } from '../../services/token';
+
+
 @Component({
   selector: 'app-product-catalogue',
   imports: [FormsModule],
@@ -40,7 +45,7 @@ categories: Category[] = [];
     sortBy: 'ProductName',
     sortOrder: 'asc',
     pageNumber: 1,
-    pageSize: 2
+    pageSize: 10
   };
 
   totalCount = 0;
@@ -48,6 +53,15 @@ categories: Category[] = [];
 
   isLoading = false;
   errorMessage = '';
+
+  private cartService = inject(CartService);
+private tokenService = inject(TokenService);
+
+isCustomer = computed(() =>
+  this.tokenService.userRole() === 'Customer'
+);
+
+cartMessage = '';
 
   ngOnInit(): void {
     this.loadCategories();
@@ -143,4 +157,29 @@ if (this.filters.maxPrice === ('' as unknown as number)) {
       this.loadProducts();
     }
   }
+
+  addToCart(product: Product): void {
+  this.cartMessage = '';
+
+  this.cartService.addToCart({
+    productId: product.productId,
+    quantity: 1
+  }).subscribe({
+    next: (response) => {
+      this.cartMessage = `${product.productName} added to cart successfully!`;
+
+      console.log('Updated cart:', response);
+
+      this.cdr.detectChanges();
+    },
+    error: (error) => {
+      console.error('Add to cart failed:', error);
+
+      this.cartMessage =
+        error.error?.message || 'Unable to add product to cart.';
+
+      this.cdr.detectChanges();
+    }
+  });
+}
 }

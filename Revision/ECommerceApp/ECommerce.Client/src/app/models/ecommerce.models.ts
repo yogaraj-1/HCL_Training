@@ -76,3 +76,28 @@ export interface ProductSearchResponse {
   pageSize: number;
   totalPages: number;
 }
+
+
+export interface CartItemResponse {
+  cartItemId: number;
+  productId: number;
+  productName: string;
+  price: number;
+  quantity: number;
+  subtotal: number;
+}
+
+export interface CartResponse {
+  cartId: number;
+  items: CartItemResponse[];
+  totalAmount: number;
+}
+
+export interface AddCartItem {
+  productId: number;
+  quantity: number;
+}
+
+export interface UpdateCartItem {
+  quantity: number;
+}

@@ -1,0 +1,182 @@
+
+<div class="container mt-4 mb-5">
+
+  <h2 class="mb-4">My Shopping Cart</h2>
+
+  <!-- Loading -->
+  @if (isLoading) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary"></div>
+      <p class="mt-2">Loading your cart...</p>
+    </div>
+  }
+
+  <!-- Success Message -->
+  @if (successMessage) {
+    <div class="alert alert-success">
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage) {
+    <div class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Cart Content -->
+  @if (!isLoading && cart) {
+
+    @if (cart.items.length > 0) {
+
+      <div class="row g-4">
+
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+
+          @for (item of cart.items; track item.cartItemId) {
+
+            <div class="card shadow-sm mb-3">
+
+              <div class="card-body">
+
+                <div class="row align-items-center">
+
+                  <!-- Product Details -->
+                  <div class="col-md-4">
+
+                    <h5 class="mb-1">
+                      {{ item.productName }}
+                    </h5>
+
+                    <p class="text-muted mb-1">
+                      Product ID: {{ item.productId }}
+                    </p>
+
+                    <p class="text-primary fw-bold mb-0">
+                      ₹{{ item.price }}
+                    </p>
+
+                  </div>
+
+                  <!-- Quantity Controls -->
+                  <div class="col-md-4 mt-3 mt-md-0">
+
+                    <label class="form-label fw-semibold">
+                      Quantity
+                    </label>
+
+                    <div class="d-flex align-items-center gap-2">
+
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        [disabled]="isUpdating || item.quantity <= 1"
+                        (click)="updateQuantity(item, -1)">
+                        -
+                      </button>
+
+                      <span class="fw-bold">
+                        {{ item.quantity }}
+                      </span>
+
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        [disabled]="isUpdating"
+                        (click)="updateQuantity(item, 1)">
+                        +
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                  <!-- Subtotal and Remove -->
+                  <div class="col-md-4 mt-3 mt-md-0 text-md-end">
+
+                    <h6 class="fw-bold">
+                      Subtotal: ₹{{ item.subtotal }}
+                    </h6>
+
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm mt-2"
+                      [disabled]="isUpdating"
+                      (click)="removeItem(item.cartItemId)">
+                      Remove
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="col-lg-4">
+
+          <div class="card shadow-sm">
+
+            <div class="card-body">
+
+              <h4 class="mb-3">
+                Order Summary
+              </h4>
+
+              <div class="d-flex justify-content-between mb-2">
+                <span>Total Items</span>
+                <strong>{{ cart.items.length }}</strong>
+              </div>
+
+              <hr>
+
+              <div class="d-flex justify-content-between">
+                <h5>Total Amount</h5>
+
+                <h5 class="text-success">
+                  ₹{{ cart.totalAmount }}
+                </h5>
+              </div>
+
+              <p class="text-muted small mt-3 mb-0">
+                Stock is validated by the server when cart items are added or updated.
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    } @else {
+
+      <!-- Empty Cart -->
+      <div class="card shadow-sm text-center p-5">
+
+        <h4>Your cart is empty!</h4>
+
+        <p class="text-muted">
+          Explore our products and add something you like.
+        </p>
+
+        <a routerLink="/catalogue" class="btn btn-primary mx-auto">
+          Browse Products
+        </a>
+
+      </div>
+
+    }
+
+  }
+
+</div>

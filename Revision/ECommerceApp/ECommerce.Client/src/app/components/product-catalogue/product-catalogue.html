@@ -150,50 +150,83 @@
     Total matching products: {{ totalCount }}
   </p>
 
-  <!-- Products -->
-  @if (!isLoading && products.length > 0) {
+  
+<!-- Cart Message -->
+@if (cartMessage) {
+  <div class="alert alert-info mt-3">
+    {{ cartMessage }}
+  </div>
+}
 
-    <div class="row g-4">
+<!-- Products -->
+@if (!isLoading && products.length > 0) {
 
-      @for (product of products; track product.productId) {
+  <div class="row g-4">
 
-        <div class="col-md-4">
+    @for (product of products; track product.productId) {
 
-          <div class="card h-100 shadow-sm">
+      <div class="col-md-4">
 
-            <div class="card-body">
+        <div class="card h-100 shadow-sm">
 
-              <h5 class="card-title">
-                {{ product.productName }}
-              </h5>
+          <div class="card-body">
 
-              <p class="card-text">
-                {{ product.description }}
-              </p>
+            <h5 class="card-title">
+              {{ product.productName }}
+            </h5>
 
-              <h6 class="text-primary">
-                ₹{{ product.price }}
-              </h6>
+            <p class="card-text">
+              {{ product.description }}
+            </p>
 
-              <p class="text-muted">
-                Product ID: {{ product.productId }}
-              </p>
+            <h6 class="text-primary">
+              ₹{{ product.price }}
+            </h6>
 
-              <p>
-                Stock: {{ product.stock }}
-              </p>
+            <p class="text-muted">
+              Product ID: {{ product.productId }}
+            </p>
 
-            </div>
+            <p>
+              Stock: {{ product.stock }}
+            </p>
+
+            <!-- Customer Add to Cart -->
+            @if (isCustomer()) {
+
+              <button
+                type="button"
+                class="btn btn-primary w-100 mt-2"
+                [disabled]="product.stock <= 0"
+                (click)="addToCart(product)">
+
+                {{ product.stock <= 0 ? 'Out of Stock' : 'Add to Cart' }}
+
+              </button>
+
+            }
 
           </div>
 
         </div>
 
-      }
+      </div>
 
-    </div>
+    }
 
-  }
+  </div>
+
+}
+
+<!-- No Products -->
+@if (!isLoading && products.length === 0) {
+
+  <div class="alert alert-warning mt-3">
+    No products found.
+  </div>
+
+}
+
 
   <!-- No products -->
   @if (!isLoading && products.length === 0 && !errorMessage) {

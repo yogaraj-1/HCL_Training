@@ -10,6 +10,7 @@ import { Login } from './components/login/login';
 import { authGuard } from './guards/auth-guard';
 import { adminGuard } from './guards/admin-guard';
 import { ProductCatalogue } from './components/product-catalogue/product-catalogue';
+import { Cart } from './components/cart/cart';
 export const routes: Routes = [
   {
   path: 'register',
@@ -41,6 +42,11 @@ export const routes: Routes = [
   {
   path: 'catalogue',
   component: ProductCatalogue,
+  canActivate: [authGuard]
+},
+{
+  path: 'cart',
+  component: Cart,
   canActivate: [authGuard]
 },
   { path: '', 
