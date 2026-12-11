@@ -161,6 +161,19 @@ namespace ECommerce.Api.Data
 
             modelBuilder.Entity<Product>()
                 .HasIndex(p => p.Price);
+
+            modelBuilder.Entity<Product>(entity =>
+            {
+                entity.Property(p => p.Stock)
+                    .IsRequired()
+                    .HasDefaultValue(0);
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_Products_Stock",
+                        "[Stock] >= 0"));
+            });
         }
+
     }
 }
