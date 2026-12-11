@@ -151,6 +151,16 @@ namespace ECommerce.Api.Data
                 entity.HasIndex(ci => new { ci.CartId, ci.ProductId })
                     .IsUnique();
             });
+
+            // Product search indexes
+            modelBuilder.Entity<Product>()
+                .HasIndex(p => p.ProductName);
+
+            modelBuilder.Entity<Product>()
+                .HasIndex(p => p.CategoryId);
+
+            modelBuilder.Entity<Product>()
+                .HasIndex(p => p.Price);
         }
     }
 }

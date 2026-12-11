@@ -1,4 +1,6 @@
 ﻿
+using ECommerce.Api.DTO.Products;
+using ECommerce.Api.DTOs;
 using ECommerce.Api.DTOs.Products;
 
 namespace ECommerce.Api.Services.Interfaces;
@@ -14,4 +16,6 @@ public interface IProductService
     Task<bool> UpdateAsync(int id, UpdateProductDto dto);
 
     Task<bool> DeleteAsync(int id);
+
+    Task<ProductSearchResponseDto> SearchAsync(ProductSearchDto searchDto);
 }

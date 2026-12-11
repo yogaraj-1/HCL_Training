@@ -1,4 +1,5 @@
 ﻿
+using ECommerce.Api.DTOs;
 using ECommerce.Api.Models;
 
 namespace ECommerce.Api.Repositories.Interfaces;
@@ -16,4 +17,7 @@ public interface IProductRepository
     void Delete(Product product);
 
     Task SaveChangesAsync();
+
+    Task<(List<Product> Products, int TotalCount)> SearchAsync(
+    ProductSearchDto searchDto);
 }

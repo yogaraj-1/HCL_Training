@@ -1,8 +1,9 @@
 ﻿
+using ECommerce.Api.DTOs;
 using ECommerce.Api.DTOs.Products;
 using ECommerce.Api.Services.Interfaces;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Api.Controllers;
 
@@ -98,5 +99,22 @@ public class ProductsController : ControllerBase
             return NotFound("Product not found.");
 
         return NoContent();
+    }
+
+    [HttpGet("search")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Search(
+    [FromQuery] ProductSearchDto searchDto)
+    {
+        try
+        {
+            var result = await _productService.SearchAsync(searchDto);
+
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 }

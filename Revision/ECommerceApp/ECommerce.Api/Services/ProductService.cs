@@ -1,4 +1,6 @@
 ﻿
+using ECommerce.Api.DTO.Products;
+using ECommerce.Api.DTOs;
 using ECommerce.Api.DTOs.Products;
 using ECommerce.Api.Models;
 using ECommerce.Api.Repositories.Interfaces;
@@ -101,6 +103,49 @@ public class ProductService : IProductService
         await _productRepository.SaveChangesAsync();
 
         return true;
+    }
+
+    public async Task<ProductSearchResponseDto> SearchAsync(
+    ProductSearchDto searchDto)
+    {
+        // Validate search parameters
+        if (searchDto.MinPrice.HasValue &&
+            searchDto.MinPrice < 0)
+        {
+            throw new ArgumentException(
+                "Minimum price cannot be negative.");
+        }
+
+        if (searchDto.MaxPrice.HasValue &&
+            searchDto.MaxPrice < 0)
+        {
+            throw new ArgumentException(
+                "Maximum price cannot be negative.");
+        }
+
+        if (searchDto.MinPrice.HasValue &&
+            searchDto.MaxPrice.HasValue &&
+            searchDto.MinPrice > searchDto.MaxPrice)
+        {
+            throw new ArgumentException(
+                "Minimum price cannot exceed maximum price.");
+        }
+
+        // Retrieve products from repository
+        var (products, totalCount) =
+            await _productRepository.SearchAsync(searchDto);
+
+        // Map entities to response DTOs
+        return new ProductSearchResponseDto
+        {
+            Products = products
+                .Select(p => MapToResponseDto(p))
+                .ToList(),
+
+            TotalCount = totalCount,
+            PageNumber = searchDto.PageNumber,
+            PageSize = searchDto.PageSize
+        };
     }
 
     private static ProductResponseDto MapToResponseDto(Product product)
