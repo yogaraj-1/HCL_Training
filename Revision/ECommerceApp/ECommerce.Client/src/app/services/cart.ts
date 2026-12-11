@@ -1,7 +1,7 @@
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 
 import {
   CartResponse,
@@ -13,25 +13,29 @@ import {
   providedIn: 'root'
 })
 export class CartService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = 'https://localhost:7279/api/cart';
 
-  private http = inject(HttpClient);
+  private readonly cartSubject =
+    new BehaviorSubject<CartResponse | null>(null);
 
-  private apiUrl = 'https://localhost:7279/api/cart';
+  readonly cart$ = this.cartSubject.asObservable();
 
-  // Get the logged-in customer's cart
   getCart(): Observable<CartResponse> {
-    return this.http.get<CartResponse>(this.apiUrl);
+    return this.http.get<CartResponse>(this.apiUrl).pipe(
+      tap(cart => this.cartSubject.next(cart))
+    );
   }
 
-  // Add a product to the cart
   addToCart(data: AddCartItem): Observable<CartResponse> {
     return this.http.post<CartResponse>(
       `${this.apiUrl}/items`,
       data
+    ).pipe(
+      tap(cart => this.cartSubject.next(cart))
     );
   }
 
-  // Update cart item quantity
   updateCartItem(
     cartItemId: number,
     data: UpdateCartItem
@@ -39,13 +43,35 @@ export class CartService {
     return this.http.put<CartResponse>(
       `${this.apiUrl}/items/${cartItemId}`,
       data
+    ).pipe(
+      tap(cart => this.cartSubject.next(cart))
     );
   }
 
-  // Remove a product from the cart
   removeCartItem(cartItemId: number): Observable<void> {
     return this.http.delete<void>(
       `${this.apiUrl}/items/${cartItemId}`
+    ).pipe(
+      tap(() => {
+        const currentCart = this.cartSubject.value;
+
+        if (!currentCart) return;
+
+        const items = currentCart.items.filter(
+          item => item.cartItemId !== cartItemId
+        );
+
+        const totalAmount = items.reduce(
+          (total, item) => total + item.subtotal,
+          0
+        );
+
+        this.cartSubject.next({
+          ...currentCart,
+          items,
+          totalAmount
+        });
+      })
     );
   }
 }

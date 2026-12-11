@@ -1,30 +1,28 @@
 
 import {
   Component,
-  inject,
+  ChangeDetectorRef,
   OnInit,
-  ChangeDetectorRef
+  inject
 } from '@angular/core';
 
-import { CartService } from '../../services/cart';
+import { AsyncPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
-import {
-  CartResponse,
-  CartItemResponse
-} from '../../models/ecommerce.models';
+import { CartService } from '../../services/cart';
+import { CartItemResponse } from '../../models/ecommerce.models';
 
 @Component({
   selector: 'app-cart',
-  imports: [],
+  imports: [AsyncPipe, RouterLink],
   templateUrl: './cart.html',
   styleUrl: './cart.css'
 })
 export class Cart implements OnInit {
+  private readonly cartService = inject(CartService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  private cartService = inject(CartService);
-  private cdr = inject(ChangeDetectorRef);
-
-  cart: CartResponse | null = null;
+  readonly cart$ = this.cartService.cart$;
 
   isLoading = false;
   isUpdating = false;
@@ -41,12 +39,11 @@ export class Cart implements OnInit {
     this.errorMessage = '';
 
     this.cartService.getCart().subscribe({
-      next: (response) => {
-        this.cart = response;
+      next: () => {
         this.isLoading = false;
         this.cdr.detectChanges();
       },
-      error: (error) => {
+      error: error => {
         this.errorMessage =
           error.error?.message || 'Unable to load your cart.';
 
@@ -57,12 +54,9 @@ export class Cart implements OnInit {
   }
 
   updateQuantity(item: CartItemResponse, change: number): void {
+    const quantity = item.quantity + change;
 
-    const newQuantity = item.quantity + change;
-
-    if (newQuantity < 1 || this.isUpdating) {
-      return;
-    }
+    if (quantity < 1 || this.isUpdating) return;
 
     this.isUpdating = true;
     this.errorMessage = '';
@@ -70,15 +64,14 @@ export class Cart implements OnInit {
 
     this.cartService.updateCartItem(
       item.cartItemId,
-      { quantity: newQuantity }
+      { quantity }
     ).subscribe({
-      next: (response) => {
-        this.cart = response;
+      next: () => {
         this.successMessage = 'Cart quantity updated successfully.';
         this.isUpdating = false;
         this.cdr.detectChanges();
       },
-      error: (error) => {
+      error: error => {
         this.errorMessage =
           error.error?.message || 'Unable to update quantity.';
 
@@ -89,10 +82,7 @@ export class Cart implements OnInit {
   }
 
   removeItem(cartItemId: number): void {
-
-    if (this.isUpdating) {
-      return;
-    }
+    if (this.isUpdating) return;
 
     this.isUpdating = true;
     this.errorMessage = '';
@@ -100,11 +90,11 @@ export class Cart implements OnInit {
 
     this.cartService.removeCartItem(cartItemId).subscribe({
       next: () => {
-        this.isUpdating = false;
         this.successMessage = 'Product removed from cart.';
-        this.loadCart();
+        this.isUpdating = false;
+        this.cdr.detectChanges();
       },
-      error: (error) => {
+      error: error => {
         this.errorMessage =
           error.error?.message || 'Unable to remove cart item.';
 
