@@ -20,6 +20,12 @@ namespace ECommerce.Api.Data
         public DbSet<Cart> Carts => Set<Cart>();
 
         public DbSet<CartItem> CartItems => Set<CartItem>();
+
+        public DbSet<Order> Orders => Set<Order>();
+
+        public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
+        public DbSet<Payment> Payments => Set<Payment>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -172,6 +178,116 @@ namespace ECommerce.Api.Data
                     table.HasCheckConstraint(
                         "CK_Products_Stock",
                         "[Stock] >= 0"));
+            });
+
+            modelBuilder.Entity<Order>(entity =>
+            {
+                entity.HasKey(o => o.OrderId);
+
+                entity.Property(o => o.TotalAmount)
+                    .HasPrecision(18, 2)
+                    .IsRequired();
+
+                entity.Property(o => o.OrderStatus)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(o => o.DeliveryAddress)
+                    .HasMaxLength(500)
+                    .IsRequired();
+
+                entity.Property(o => o.OrderDate)
+                    .IsRequired();
+
+                entity.HasOne(o => o.User)
+                    .WithMany()
+                    .HasForeignKey(o => o.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_Orders_TotalAmount",
+                        "[TotalAmount] >= 0"));
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_Orders_Status",
+                        "[OrderStatus] IN ('Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled')"));
+            });
+
+            modelBuilder.Entity<OrderItem>(entity =>
+            {
+                entity.HasKey(oi => oi.OrderItemId);
+
+                entity.Property(oi => oi.Quantity)
+                    .IsRequired();
+
+                entity.Property(oi => oi.UnitPrice)
+                    .HasPrecision(18, 2)
+                    .IsRequired();
+
+                entity.HasOne(oi => oi.Order)
+                    .WithMany(o => o.OrderItems)
+                    .HasForeignKey(oi => oi.OrderId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(oi => oi.Product)
+                    .WithMany()
+                    .HasForeignKey(oi => oi.ProductId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_OrderItems_Quantity",
+                        "[Quantity] > 0"));
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_OrderItems_UnitPrice",
+                        "[UnitPrice] >= 0"));
+            });
+
+            modelBuilder.Entity<Payment>(entity =>
+            {
+                entity.HasKey(p => p.PaymentId);
+
+                entity.Property(p => p.PaymentMethod)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(p => p.PaymentStatus)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(p => p.Amount)
+                    .HasPrecision(18, 2)
+                    .IsRequired();
+
+                entity.Property(p => p.PaymentDate)
+                    .IsRequired(false);
+
+                entity.HasOne(p => p.Order)
+                    .WithOne(o => o.Payment)
+                    .HasForeignKey<Payment>(p => p.OrderId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(p => p.OrderId)
+                    .IsUnique();
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_Payments_Amount",
+                        "[Amount] >= 0"));
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_Payments_Status",
+                        "[PaymentStatus] IN ('Pending', 'Successful', 'Failed')"));
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_Payments_Method",
+                        "[PaymentMethod] IN ('UPI', 'Card', 'Cash')"));
             });
         }
 
