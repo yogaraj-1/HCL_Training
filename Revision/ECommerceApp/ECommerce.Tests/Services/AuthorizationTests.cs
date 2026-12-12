@@ -20,7 +20,6 @@ public class AuthorizationTests
     {
         string email = $"customer{Guid.NewGuid()}@test.com";
 
-        // Register a Customer
         var registerResponse = await _client.PostAsJsonAsync(
             "/api/auth/register",
             new
@@ -32,7 +31,6 @@ public class AuthorizationTests
 
         registerResponse.EnsureSuccessStatusCode();
 
-        // Login as Customer
         var loginResponse = await _client.PostAsJsonAsync(
             "/api/auth/login",
             new
@@ -79,12 +77,16 @@ public class AuthorizationTests
         return await _client.SendAsync(request);
     }
 
+    // Products: Admin-only endpoint
+
     [Fact]
     public async Task Products_ShouldReturn401_WhenTokenIsMissing()
     {
         var response = await _client.GetAsync("/api/products");
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            response.StatusCode);
     }
 
     [Fact]
@@ -92,9 +94,13 @@ public class AuthorizationTests
     {
         var token = await GetCustomerTokenAsync();
 
-        var response = await GetWithTokenAsync("/api/products", token);
+        var response = await GetWithTokenAsync(
+            "/api/products",
+            token);
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            response.StatusCode);
     }
 
     [Fact]
@@ -102,27 +108,39 @@ public class AuthorizationTests
     {
         var token = await GetAdminTokenAsync();
 
-        var response = await GetWithTokenAsync("/api/products", token);
+        var response = await GetWithTokenAsync(
+            "/api/products",
+            token);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            HttpStatusCode.OK,
+            response.StatusCode);
     }
 
+    // Categories: Public listing endpoint
+
     [Fact]
-    public async Task Categories_ShouldReturn401_WhenTokenIsMissing()
+    public async Task Categories_ShouldReturn200_WhenTokenIsMissing()
     {
         var response = await _client.GetAsync("/api/categories");
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(
+            HttpStatusCode.OK,
+            response.StatusCode);
     }
 
     [Fact]
-    public async Task Categories_ShouldReturn403_WhenUserIsCustomer()
+    public async Task Categories_ShouldReturn200_WhenUserIsCustomer()
     {
         var token = await GetCustomerTokenAsync();
 
-        var response = await GetWithTokenAsync("/api/categories", token);
+        var response = await GetWithTokenAsync(
+            "/api/categories",
+            token);
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(
+            HttpStatusCode.OK,
+            response.StatusCode);
     }
 
     [Fact]
@@ -130,9 +148,13 @@ public class AuthorizationTests
     {
         var token = await GetAdminTokenAsync();
 
-        var response = await GetWithTokenAsync("/api/categories", token);
+        var response = await GetWithTokenAsync(
+            "/api/categories",
+            token);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            HttpStatusCode.OK,
+            response.StatusCode);
     }
 
     private class TokenResponse
